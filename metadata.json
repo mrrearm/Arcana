@@ -1,0 +1,6 @@
+{
+  "name": "Arcana — Lettura dei Tarocchi e Guida alla Cartomanzia",
+  "description": "Studio interattivo di cartomanzia: consulta i Tarocchi, scopri il significato simbolico di ogni carta e impara i segreti dell'arte con una guida completa ai 78 Arcani.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
