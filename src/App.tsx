@@ -5,6 +5,7 @@
 
 import { useEffect, useState } from 'react';
 import { Menu, X } from 'lucide-react';
+import { LandingShowcase } from './components/LandingShowcase';
 import { ReadingStudio } from './components/ReadingStudio';
 import { ArcanaGuide } from './components/ArcanaGuide';
 import { CartomancySecrets } from './components/CartomancySecrets';
@@ -12,11 +13,12 @@ import { PracticeArena } from './components/PracticeArena';
 import { TAROT_ASSETS } from './data/assets';
 import { SavedReading } from './types/tarot';
 
-type AppTab = 'lettura' | 'guida' | 'segreti' | 'allenamento';
+type AppTab = 'presentazione' | 'lettura' | 'guida' | 'segreti' | 'allenamento';
 
 const NAV_ITEMS: { id: AppTab; label: string }[] = [
+  { id: 'presentazione', label: 'Presentazione' },
   { id: 'lettura', label: 'Lettura' },
-  { id: 'guida', label: 'Guida agli Arcani' },
+  { id: 'guida', label: 'Guida' },
   { id: 'segreti', label: 'Segreti' },
   { id: 'allenamento', label: 'Allenamento' },
 ];
@@ -35,7 +37,7 @@ function loadStorage<T>(key: string, fallback: T): T {
 }
 
 export default function App() {
-  const [activeTab, setActiveTab] = useState<AppTab>('lettura');
+  const [activeTab, setActiveTab] = useState<AppTab>('presentazione');
   const [selectedGuideCardId, setSelectedGuideCardId] = useState<string>('maj-01');
   const [readingSessionKey, setReadingSessionKey] = useState<number>(0);
   const [prefilledQuestion, setPrefilledQuestion] = useState<string>('');
@@ -83,8 +85,10 @@ export default function App() {
     navigateToTab('lettura');
   };
 
-  const handleInspectCardInGuide = (cardId: string) => {
-    setSelectedGuideCardId(cardId);
+  const handleInspectCardInGuide = (cardId?: string) => {
+    if (cardId) {
+      setSelectedGuideCardId(cardId);
+    }
     navigateToTab('guida');
   };
 
@@ -107,29 +111,29 @@ export default function App() {
   };
 
   return (
-    <div className="min-h-screen flex flex-col bg-[#0B0E14] text-[#F4F1EA]">
-      {/* Strict 3-Zone Top Bar Contract */}
-      <header className="sticky top-0 z-40 bg-[#0B0E14]/92 backdrop-blur-md border-b border-[#1E2636]">
+    <div className="min-h-screen flex flex-col bg-[#0B0E14] text-[#F4F1EA] safe-x">
+      {/* Strict 3-Zone Top Bar with Android/iOS Safe-Area Top Clearance */}
+      <header className="sticky top-0 z-40 bg-[#0B0E14]/94 backdrop-blur-md border-b border-[#1E2636] safe-top">
         <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-8">
-          {/* Zone 1: Single brand lockup (emblem + wordmark) */}
+          {/* Zone 1: Brand Lockup */}
           <button
             type="button"
-            onClick={() => navigateToTab('lettura')}
+            onClick={() => navigateToTab('presentazione')}
             className="inline-flex items-center gap-2.5 font-serif text-2xl font-semibold tracking-wide text-[#F4F1EA] hover:text-[#D4AF6A] transition-colors whitespace-nowrap shrink-0 cursor-pointer"
           >
             <img
               src={TAROT_ASSETS.appLogo}
               alt="Logo Arcana"
               referrerPolicy="no-referrer"
-              className="w-9 h-9 rounded-full object-cover shrink-0 border border-[#D4AF6A]/45"
+              className="w-9 h-9 rounded-full object-cover shrink-0 border border-[#D4AF6A]/55"
             />
             <span>Arcana</span>
           </button>
 
-          {/* Zone 2: 4 concise single-line text nav links */}
+          {/* Zone 2: 5 concise single-line text nav links */}
           <nav
             aria-label="Navigazione principale"
-            className="hidden md:flex items-center gap-7 text-sm font-medium"
+            className="hidden md:flex items-center gap-6 text-sm font-medium"
           >
             {NAV_ITEMS.map((item) => {
               const isActive = activeTab === item.id;
@@ -150,7 +154,7 @@ export default function App() {
             })}
           </nav>
 
-          {/* Zone 3: 1 primary CTA (plus mobile menu button on small viewports) */}
+          {/* Zone 3: 1 primary CTA + mobile drawer trigger */}
           <div className="flex items-center gap-3 shrink-0">
             <button
               type="button"
@@ -200,6 +204,15 @@ export default function App() {
 
       {/* Main Content Workspace */}
       <main className="flex-1">
+        {activeTab === 'presentazione' && (
+          <LandingShowcase
+            onStartReading={handleStartFreshReading}
+            onOpenGuide={handleInspectCardInGuide}
+            onOpenSecrets={() => navigateToTab('segreti')}
+            onOpenPractice={() => navigateToTab('allenamento')}
+          />
+        )}
+
         {activeTab === 'lettura' && (
           <ReadingStudio
             key={readingSessionKey}
@@ -236,18 +249,18 @@ export default function App() {
         )}
       </main>
 
-      {/* Quiet Editorial Footer */}
-      <footer className="border-t border-[#1C2332] mt-16">
+      {/* Quiet Editorial Footer with Android/iOS Safe-Area Bottom Clearance */}
+      <footer className="border-t border-[#1C2332] mt-16 safe-bottom">
         <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-8 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 text-xs text-[#8D96A6]">
           <div className="flex items-center gap-3">
             <img
               src={TAROT_ASSETS.appLogo}
               alt="Logo Arcana"
               referrerPolicy="no-referrer"
-              className="w-10 h-10 rounded-full object-cover shrink-0 border border-[#D4AF6A]/35"
+              className="w-10 h-10 rounded-full object-cover shrink-0 border border-[#D4AF6A]/45"
             />
             <div className="space-y-0.5">
-              <div className="font-serif text-base text-[#F4F1EA]">Arcana</div>
+              <div className="font-serif text-base text-[#F4F1EA]">Arcana by Ray D</div>
               <p>
                 Atlante simbolico dei 78 Tarocchi e laboratorio didattico di cartomanzia.
               </p>

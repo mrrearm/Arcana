@@ -4,10 +4,12 @@ import {
   Bookmark,
   Check,
   Eye,
+  FileDown,
   RotateCcw,
   Shuffle,
   Trash2,
 } from 'lucide-react';
+import { exportReadingToPdf } from '../utils/exportReadingPdf';
 import {
   CARD_BY_ID,
   FULL_DECK,
@@ -77,6 +79,7 @@ export const ReadingStudio: React.FC<ReadingStudioProps> = ({
   const [activeSlotIndex, setActiveSlotIndex] = useState<number>(0);
   const [isSaved, setIsSaved] = useState<boolean>(false);
   const [showJournal, setShowJournal] = useState<boolean>(false);
+  const [pdfStatus, setPdfStatus] = useState<'idle' | 'exporting' | 'done' | 'error'>('idle');
 
   const selectedSpread: SpreadDefinition = useMemo(
     () => SPREADS.find((s) => s.id === selectedSpreadId) ?? SPREADS[1],
@@ -179,11 +182,56 @@ export const ReadingStudio: React.FC<ReadingStudioProps> = ({
     setIsSaved(true);
   };
 
+  const handleExportPdf = async () => {
+    if (!synthesis || pdfStatus === 'exporting') return;
+    setPdfStatus('exporting');
+    try {
+      await exportReadingToPdf({
+        spread: selectedSpread,
+        question,
+        drawnCards,
+        synthesis,
+      });
+      setPdfStatus('done');
+      window.setTimeout(() => setPdfStatus('idle'), 3500);
+    } catch {
+      setPdfStatus('error');
+      window.setTimeout(() => setPdfStatus('idle'), 4000);
+    }
+  };
+
+  const handleExportSavedReading = async (entry: SavedReading) => {
+    const spread = SPREADS.find((s) => s.id === entry.spreadId) ?? SPREADS[0];
+    const reconstructed: DrawnCard[] = entry.cards
+      .map((item, idx) => {
+        const card = CARD_BY_ID[item.cardId];
+        const position = spread.positions[idx] ?? spread.positions[0];
+        if (!card || !position) return null;
+        return {
+          card,
+          position,
+          isReversed: item.isReversed,
+          isRevealed: true,
+        };
+      })
+      .filter((x): x is DrawnCard => x !== null);
+
+    if (reconstructed.length === 0) return;
+    const savedSynthesis = buildSpreadSynthesis(reconstructed, entry.question, spread);
+    await exportReadingToPdf({
+      spread,
+      question: entry.question,
+      drawnCards: reconstructed,
+      synthesis: savedSynthesis,
+    });
+  };
+
   const resetReading = () => {
     setPhase('setup');
     setDrawnCards([]);
     setPickedIndices([]);
     setIsSaved(false);
+    setPdfStatus('idle');
   };
 
   const remainingToPick = selectedSpread.cardCount - pickedIndices.length;
@@ -412,15 +460,26 @@ export const ReadingStudio: React.FC<ReadingStudioProps> = ({
                       </div>
                       <p className="text-sm text-[#A8B0BE] leading-relaxed">{entry.summary}</p>
                     </div>
-                    <button
-                      type="button"
-                      onClick={() => onDeleteReading(entry.id)}
-                      aria-label="Elimina lettura dal diario"
-                      className="inline-flex items-center gap-1.5 text-xs text-[#8D96A6] hover:text-[#E58A8A] transition-colors shrink-0 cursor-pointer"
-                    >
-                      <Trash2 className="w-3.5 h-3.5" />
-                      <span>Elimina</span>
-                    </button>
+                    <div className="flex items-center gap-4 shrink-0">
+                      <button
+                        type="button"
+                        onClick={() => void handleExportSavedReading(entry)}
+                        aria-label="Esporta questa lettura in PDF"
+                        className="inline-flex items-center gap-1.5 text-xs font-medium text-[#D4AF6A] hover:underline whitespace-nowrap cursor-pointer"
+                      >
+                        <FileDown className="w-3.5 h-3.5" />
+                        <span>Esporta PDF</span>
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => onDeleteReading(entry.id)}
+                        aria-label="Elimina lettura dal diario"
+                        className="inline-flex items-center gap-1.5 text-xs text-[#8D96A6] hover:text-[#E58A8A] transition-colors whitespace-nowrap cursor-pointer"
+                      >
+                        <Trash2 className="w-3.5 h-3.5" />
+                        <span>Elimina</span>
+                      </button>
+                    </div>
                   </div>
                 ))}
               </div>
@@ -564,19 +623,38 @@ export const ReadingStudio: React.FC<ReadingStudioProps> = ({
                 </button>
               )}
               {allRevealed && (
-                <button
-                  type="button"
-                  onClick={handleSaveToJournal}
-                  disabled={isSaved}
-                  className={`inline-flex items-center gap-2 px-4 py-2 rounded-lg text-xs font-medium border transition-colors whitespace-nowrap ${
-                    isSaved
-                      ? 'bg-[#171E2B] border-[#D4AF6A]/60 text-[#D4AF6A] cursor-default'
-                      : 'bg-[#121721] border-[#252E3F] text-[#F4F1EA] hover:border-[#D4AF6A] cursor-pointer'
-                  }`}
-                >
-                  {isSaved ? <Check className="w-3.5 h-3.5" /> : <Bookmark className="w-3.5 h-3.5" />}
-                  <span>{isSaved ? 'Salvata nel diario' : 'Salva nel diario'}</span>
-                </button>
+                <>
+                  <button
+                    type="button"
+                    onClick={handleExportPdf}
+                    disabled={pdfStatus === 'exporting'}
+                    className="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-[#D4AF6A] text-[#0B0E14] text-xs font-semibold hover:bg-[#DFBE7D] disabled:opacity-65 transition-colors whitespace-nowrap cursor-pointer"
+                  >
+                    <FileDown className="w-3.5 h-3.5" />
+                    <span>
+                      {pdfStatus === 'exporting'
+                        ? 'Creazione PDF...'
+                        : pdfStatus === 'done'
+                        ? 'PDF esportato'
+                        : pdfStatus === 'error'
+                        ? 'Riprova PDF'
+                        : 'Esporta PDF'}
+                    </span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={handleSaveToJournal}
+                    disabled={isSaved}
+                    className={`inline-flex items-center gap-2 px-4 py-2 rounded-lg text-xs font-medium border transition-colors whitespace-nowrap ${
+                      isSaved
+                        ? 'bg-[#171E2B] border-[#D4AF6A]/60 text-[#D4AF6A] cursor-default'
+                        : 'bg-[#121721] border-[#252E3F] text-[#F4F1EA] hover:border-[#D4AF6A] cursor-pointer'
+                    }`}
+                  >
+                    {isSaved ? <Check className="w-3.5 h-3.5" /> : <Bookmark className="w-3.5 h-3.5" />}
+                    <span>{isSaved ? 'Salvata nel diario' : 'Salva nel diario'}</span>
+                  </button>
+                </>
               )}
               <button
                 type="button"

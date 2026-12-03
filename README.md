@@ -1,48 +1,49 @@
 <p align="center">
-  <img src="./public/assets/aistudio/file_00000000aa74824693352516ab24b798_3ca57c47.png" alt="Logo Arcana" width="140" />
+  <img src="./public/assets/aistudio/file_00000000aa74824693352516ab24b798_3ca57c47.png" alt="Logo Arcana by Ray D" width="150" />
 </p>
 
-<h1 align="center">Arcana — Lettura dei Tarocchi e Guida alla Cartomanzia</h1>
+<h1 align="center">Arcana by Ray D — Lettura dei Tarocchi e Guida alla Cartomanzia</h1>
 
 <p align="center">
-  Studio interattivo in italiano per consultare i Tarocchi, scoprire il significato di ogni carta e imparare i segreti della cartomanzia attraverso tutti i 78 Arcani.
+  Applicazione Web (HTML per GitHub Pages) e Android (APK) in italiano per consultare i Tarocchi, imparare i segreti della cartomanzia ed esportare ogni lettura in un elegante documento PDF.
 </p>
 
-## Funzionalità principali
+## Novità e Funzionalità
 
-- **Tavolo di Lettura interattivo**: quattro stese tradizionali (*Carta del Giorno*, *Passato · Presente · Futuro*, *Mente · Cuore · Azione*, *Croce Semplice*), estrazione dal mazzo mescolato, rotazione dritta/rovesciata, spiegazione simbolica per posizione, bilancio degli elementi, dignità elementali e diario locale delle letture.
-- **Guida completa ai 78 Arcani**: 22 Arcani Maggiori e 56 Arcani Minori con ricerca istantanea, filtri per seme ed elemento, rotazione dal vivo dritta/rovesciata, anatomia simbolica e tracciamento di studio.
-- **Segreti del Mestiere**: cinque laboratori interattivi (*Viaggio del Matto*, *Dignità Elementali*, *Carte Rovesciate*, *Arte della Domanda*, *Dialogo tra Carte*).
-- **Palestra di Allenamento**: quiz di interpretazione e flashcard simboliche.
+- **Pagina di Presentazione in stile gotico-esoterico dorato** con bottone diretto per scaricare l’APK Android.
+- **Tavolo di Lettura interattivo**: quattro stese (*Carta del Giorno*, *Passato · Presente · Futuro*, *Mente · Cuore · Azione*, *Croce Semplice*), spiegazione simbolica per posizione, bilancio elementale, dignità elementali e diario personale.
+- **Esportazione PDF della lettura (Web HTML + APK Android)**: impaginazione A4 stile pergamena dorata, caratteri e accenti italiani perfetti senza tagli di testo, firma finale *«Lettura App Arcana by Ray D»*.
+- **Protezione Safe Area su smartphone**: rispetta automaticamente la barra di stato/batteria in alto e i pulsanti di navigazione Android in basso.
+- **Guida completa ai 78 Arcani**, **5 Laboratori sui Segreti della Cartomanzia**, **Quiz e Flashcard**.
 
-## Pubblicazione su GitHub Pages
+## Pubblicazione su GitHub Pages (Web HTML)
 
-Il progetto è pronto per GitHub in **due modalità**:
+### Opzione A — Deploy automatico con GitHub Actions (consigliata)
+Il workflow `.github/workflows/deploy.yml` usa **Node.js 22** e non richiede `package-lock.json`:
+1. Carica il progetto su GitHub (branch `main`).
+2. Vai in **Settings → Pages** e imposta **Source** su **GitHub Actions**.
+3. Ogni aggiornamento su `main` pubblicherà automaticamente il sito.
 
-### Metodo 1 — Versione HTML statica già pronta (cartella `docs/`)
-La cartella `docs/` contiene già `index.html` e tutte le risorse statiche compilate con percorsi relativi:
-1. Carica il progetto su GitHub.
-2. Vai in **Settings → Pages**.
-3. In **Build and deployment**, scegli **Deploy from a branch**, seleziona il branch `main` e la cartella `/docs`.
-4. Salva: il sito sarà online in pochi istanti senza bisogno di alcuna configurazione aggiuntiva.
-
-*(In alternativa puoi caricare anche solo il contenuto della cartella `docs/` nella radice di un repository GitHub Pages.)*
-
-### Metodo 2 — Deploy automatico con GitHub Actions
-È incluso il workflow `.github/workflows/deploy.yml`:
+### Opzione B — Cartella statica `docs/` pronta all’uso
 1. Vai in **Settings → Pages**.
-2. Imposta **Source** su **GitHub Actions**.
-3. Ogni `push` sul branch `main` compilerà e pubblicherà automaticamente l’app.
+2. Scegli **Deploy from a branch**, branch `main`, cartella `/docs`.
 
-## Sviluppo locale
+## Compilazione automatica dell’App Android (APK) su GitHub
+
+Il workflow `.github/workflows/build-apk.yml` genera automaticamente il file **`Arcana-by-Ray-D.apk`** con:
+- icona ufficiale Arcana by Ray D;
+- padding nativo delle barre di sistema (`WindowInsets` + `fitsSystemWindows`) per non sovrapporsi mai alla barra batteria in alto e ai pulsanti di navigazione in basso;
+- salvataggio diretto dei PDF esportati nella cartella `Download` dello smartphone.
+
+Per attivarlo:
+1. Vai nella scheda **Actions** del tuo repository GitHub e avvia **Compila APK Android (Arcana by Ray D)** (oppure fai un push su `main`).
+2. Al termine troverai `Arcana-by-Ray-D.apk` sia negli **Artifacts** sia nella sezione **Releases**, collegata automaticamente al pulsante **«Scarica l’App Android (APK)»** della pagina di presentazione.
+
+## Comandi locali
 
 ```bash
 npm install
-npm run dev
-```
-
-Per rigenerare la versione HTML statica per GitHub nella cartella `docs/`:
-
-```bash
-npm run build:github
+npm run dev          # Avvio locale su porta 3000
+npm run build        # Build di produzione in dist/
+npm run build:github # Rigenera la versione HTML statica in docs/
 ```

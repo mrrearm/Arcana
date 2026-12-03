@@ -24,8 +24,8 @@ export default defineConfig(() => {
           if (error) {
             return;
           }
-          const targetDir = path.resolve(__dirname, resolvedOutDir);
-          const srcAssets = path.resolve(__dirname, 'src/assets');
+          const targetDir = path.resolve(import.meta.dirname, resolvedOutDir);
+          const srcAssets = path.resolve(import.meta.dirname, 'src/assets');
           const targetAssets = path.resolve(targetDir, 'src/assets');
           if (fs.existsSync(targetDir) && fs.existsSync(srcAssets)) {
             fs.cpSync(srcAssets, targetAssets, {recursive: true, force: true});
@@ -35,7 +35,7 @@ export default defineConfig(() => {
     ],
     resolve: {
       alias: {
-        '@': path.resolve(__dirname, '.'),
+        '@': path.resolve(import.meta.dirname, '.'),
       },
     },
     server: {
